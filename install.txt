@@ -1,0 +1,7 @@
+newest in catalog: 1.1.65.0
+total 16
+drwxr-xr-x 4 jellyfin jellyfin 4096 Dec  4 12:41 .
+drwxr-x--- 8 jellyfin adm      4096 Dec  4 12:41 ..
+-rw-r--r-- 1 jellyfin jellyfin    0 Dec  4 12:41 .jellyfin-plugin
+drwxr-xr-x 2 jellyfin jellyfin 4096 Dec  4 12:41 Lumière_1.1.65.0
+drwxr-xr-x 2 jellyfin jellyfin 4096 Dec  4 12:41 configurations

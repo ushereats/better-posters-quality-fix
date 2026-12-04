@@ -1,0 +1,16 @@
+Dec 04 12:41:42 runnervmdxvd2 jellyfin[3445]: [12:41:42] [INF] No local manifest exists for plugin Lumière. Skipping manifest reconciliation.
+Dec 04 12:41:42 runnervmdxvd2 jellyfin[3445]: [12:41:42] [INF] Plugin installed: Lumière 1.1.65.0
+Dec 04 12:41:44 runnervmdxvd2 jellyfin[3588]: [12:41:44] [INF] Loaded assembly SixLabors.ImageSharp.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=d998eea7b14cab13 from /var/lib/jellyfin/plugins/Lumière_1.1.65.0/SixLabors.ImageSharp.Drawing.dll
+Dec 04 12:41:44 runnervmdxvd2 jellyfin[3588]: [12:41:44] [INF] Loaded assembly SixLabors.ImageSharp, Version=3.0.0.0, Culture=neutral, PublicKeyToken=d998eea7b14cab13 from /var/lib/jellyfin/plugins/Lumière_1.1.65.0/SixLabors.ImageSharp.dll
+Dec 04 12:41:44 runnervmdxvd2 jellyfin[3588]: [12:41:44] [INF] Loaded assembly SixLabors.Fonts, Version=2.0.0.0, Culture=neutral, PublicKeyToken=d998eea7b14cab13 from /var/lib/jellyfin/plugins/Lumière_1.1.65.0/SixLabors.Fonts.dll
+Dec 04 12:41:44 runnervmdxvd2 jellyfin[3588]: [12:41:44] [INF] Loaded assembly BetterPosters, Version=1.1.65.0, Culture=neutral, PublicKeyToken=null from /var/lib/jellyfin/plugins/Lumière_1.1.65.0/BetterPosters.dll
+Dec 04 12:41:44 runnervmdxvd2 jellyfin[3588]: [12:41:44] [INF] Loaded plugin: Lumière 1.1.65.0
+Dec 04 12:41:45 runnervmdxvd2 jellyfin[3588]: [12:41:45] [INF] Daily trigger for Update Lumière posters set to fire at 2026-12-05 04:00:00.000 +00:00, which is 15:18:14.2258726 from now.
+Dec 04 12:41:54 runnervmdxvd2 jellyfin[3588]: [12:41:54] [INF] Lumière: new poster for Season 1
+Dec 04 12:41:54 runnervmdxvd2 jellyfin[3588]: [12:41:54] [INF] Lumière: new poster for Breaking Bad
+Dec 04 12:41:59 runnervmdxvd2 jellyfin[3588]: [12:41:59] [INF] Lumière: new poster for Season 1
+Dec 04 12:42:00 runnervmdxvd2 jellyfin[3588]: [12:42:00] [INF] Lumière: new poster for Breaking Bad
+Dec 04 12:42:01 runnervmdxvd2 jellyfin[3588]: [12:42:01] [INF] Lumière: new poster for Inception
+Dec 04 12:42:04 runnervmdxvd2 jellyfin[3588]: [12:42:04] [INF] Lumière: new poster for The Shawshank Redemption
+Dec 04 12:42:12 runnervmdxvd2 jellyfin[3588]: [12:42:12] [INF] Lumière: 0 updated, 4 already up to date, 0 no poster found, 0 skipped, 0 failed (of 4)
+Dec 04 12:42:12 runnervmdxvd2 jellyfin[3588]: [12:42:12] [INF] Update Lumière posters Completed after 0 minute(s) and 0 seconds
