@@ -8,7 +8,7 @@ namespace BetterPosters.Providers;
 
 /// <summary>
 /// What a file really is, read from Jellyfin's own scan of it (the same data as "Media Info"):
-/// resolution, HDR kind, Dolby Vision, Dolby audio.
+/// resolution, HDR kind, Dolby Vision, Dolby or DTS audio.
 /// </summary>
 /// <param name="Resolution">"4K", "1440p", "1080p", "720p" or "SD".</param>
 /// <param name="Hdr">"HDR10+", "HDR", "HLG" or null (not shown when the file is Dolby Vision).</param>
@@ -19,7 +19,12 @@ public sealed record QualityInfo(string? Resolution, string? Hdr, bool DolbyVisi
     /// <summary>
     /// Gets a short text that changes whenever the badge would look different (used to skip unchanged posters).
     /// </summary>
-    public string Key => string.Join('|', Resolution ?? "-", Hdr ?? "-", DolbyVision ? "dv" : "-", DolbyAudio ?? "-") + (ThreeD ? "|3d" : string.Empty) + (Imax ? "|imax" : string.Empty);
+    public string Key => string.Join('|', Resolution ?? "-", Hdr ?? "-", DolbyVision ? "dv" : "-", DolbyAudio ?? "-") + (ThreeD ? "|3d" : string.Empty) + (Imax ? "|imax" : string.Empty) + (DtsAudio is not null ? "|dts:" + DtsAudio : string.Empty);
+
+    /// <summary>
+    /// Gets the DTS audio kind: "X", "MASTER AUDIO", "HIGH RES", "DIGITAL SURROUND" or null (never set together with DolbyAudio).
+    /// </summary>
+    public string? DtsAudio { get; init; }
 
     /// <summary>
     /// Gets a value indicating whether it's an IMAX version ("IMAX" in the file, folder or version name).
@@ -44,7 +49,7 @@ public sealed record QualityInfo(string? Resolution, string? Hdr, bool DolbyVisi
     /// <summary>
     /// Gets a value indicating whether there is anything to draw.
     /// </summary>
-    public bool HasAnything => Resolution is not null || Hdr is not null || DolbyVision || DolbyAudio is not null || ThreeD || Imax;
+    public bool HasAnything => Resolution is not null || Hdr is not null || DolbyVision || DolbyAudio is not null || DtsAudio is not null || ThreeD || Imax;
 
     /// <summary>
     /// Reads the quality from an item's streams (the highest-resolution video stream, every audio stream).
@@ -73,24 +78,24 @@ public sealed record QualityInfo(string? Resolution, string? Hdr, bool DolbyVisi
         var dolbyVision = IsDolbyVision(range);
         var hdr = dolbyVision ? null : GetHdr(video, range);
 
-        string? audio = null;
+        // one audio badge, Dolby or DTS: the best-ranked stream wins, the earlier one on a tie
+        string? dolbyAudio = null;
+        string? dtsAudio = null;
+        var bestRank = 0;
         foreach (var a in streams.Where(s => s.Type == MediaStreamType.Audio))
         {
-            var text = string.Join(' ', a.Profile, a.DisplayTitle, a.Title, a.Codec).ToUpperInvariant();
-            if (text.Contains("ATMOS", StringComparison.Ordinal) || text.Contains("JOC", StringComparison.Ordinal))
+            var (rank, dolby, dts) = RankAudio(a);
+            if (rank > bestRank)
             {
-                audio = "ATMOS";
-                break;
-            }
-
-            if (a.Codec is not null && (a.Codec.Equals("eac3", StringComparison.OrdinalIgnoreCase) || a.Codec.Equals("ac3", StringComparison.OrdinalIgnoreCase) || a.Codec.Equals("truehd", StringComparison.OrdinalIgnoreCase)))
-            {
-                audio = "DIGITAL";
+                bestRank = rank;
+                dolbyAudio = dolby;
+                dtsAudio = dts;
             }
         }
 
-        return new QualityInfo(resolution, hdr, dolbyVision, audio)
+        return new QualityInfo(resolution, hdr, dolbyVision, dolbyAudio)
         {
+            DtsAudio = dtsAudio,
             Audio = LanguageLine.Of(streams, MediaStreamType.Audio),
             Subtitles = LanguageLine.Of(streams, MediaStreamType.Subtitle)
         };
@@ -174,6 +179,43 @@ public sealed record QualityInfo(string? Resolution, string? Hdr, bool DolbyVisi
         return video.VideoRange == VideoRange.HDR ? "HDR" : null;
     }
 
+    private static (int Rank, string? Dolby, string? Dts) RankAudio(MediaStream stream)
+    {
+        var text = string.Join(' ', stream.Profile, stream.DisplayTitle, stream.Title, stream.Codec).ToUpperInvariant();
+        if (text.Contains("ATMOS", StringComparison.Ordinal) || text.Contains("JOC", StringComparison.Ordinal))
+        {
+            return (4, "ATMOS", null);
+        }
+
+        var codec = stream.Codec?.ToUpperInvariant();
+        if (codec is "DTS" or "DCA")
+        {
+            if (text.Contains("DTS:X", StringComparison.Ordinal) || text.Contains("DTS-X", StringComparison.Ordinal))
+            {
+                return (4, null, "X");
+            }
+
+            if (text.Contains("DTS-HD MA", StringComparison.Ordinal) || text.Contains("MASTER AUDIO", StringComparison.Ordinal))
+            {
+                return (3, null, "MASTER AUDIO");
+            }
+
+            if (text.Contains("HRA", StringComparison.Ordinal) || text.Contains("HIGH RES", StringComparison.Ordinal))
+            {
+                return (2, null, "HIGH RES");
+            }
+
+            return (1, null, "DIGITAL SURROUND");
+        }
+
+        return codec switch
+        {
+            "TRUEHD" => (3, "DIGITAL", null),
+            "EAC3" or "AC3" => (1, "DIGITAL", null),
+            _ => (0, null, null)
+        };
+    }
+
     private static int Score(QualityInfo q)
     {
         var res = q.Resolution switch
@@ -185,6 +227,6 @@ public sealed record QualityInfo(string? Resolution, string? Hdr, bool DolbyVisi
             "SD" => 10,
             _ => 0
         };
-        return res + (q.DolbyVision ? 4 : q.Hdr is not null ? 3 : 0) + (q.DolbyAudio == "ATMOS" ? 2 : q.DolbyAudio is not null ? 1 : 0);
+        return res + (q.DolbyVision ? 4 : q.Hdr is not null ? 3 : 0) + (q.DolbyAudio == "ATMOS" || q.DtsAudio == "X" ? 2 : q.DolbyAudio is not null || q.DtsAudio is not null ? 1 : 0);
     }
 }

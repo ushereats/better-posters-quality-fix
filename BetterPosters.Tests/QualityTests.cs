@@ -65,6 +65,49 @@ public class QualityTests
         Assert.Equal(expected, Q(Video(3840, 2160, range))!.Hdr);
     }
 
+    [Theory]
+    [InlineData("DTS-HD MA", "MASTER AUDIO")]
+    [InlineData("DTS-HD MA + DTS:X", "X")]
+    [InlineData("DTS-HD HRA", "HIGH RES")]
+    [InlineData(null, "DIGITAL SURROUND")]
+    public void Dts_FromStream(string? profile, string expected)
+    {
+        var q = Q(Video(1920, 1080), Audio("dts", profile))!;
+        Assert.Equal(expected, q.DtsAudio);
+        Assert.Null(q.DolbyAudio);
+    }
+
+    [Fact]
+    public void Dts_BetterTrackBeatsLaterAc3()
+    {
+        var q = Q(Video(1920, 1080), Audio("dts", "DTS-HD MA"), Audio("ac3"))!;
+        Assert.Equal("MASTER AUDIO", q.DtsAudio);
+        Assert.Null(q.DolbyAudio);
+    }
+
+    [Fact]
+    public void Atmos_BeatsEarlierDtsHdMa()
+    {
+        var q = Q(Video(1920, 1080), Audio("dts", "DTS-HD MA"), Audio("truehd", "TrueHD + Dolby Atmos"))!;
+        Assert.Equal("ATMOS", q.DolbyAudio);
+        Assert.Null(q.DtsAudio);
+    }
+
+    [Fact]
+    public void AudioTie_FirstStreamWins()
+    {
+        var q = Q(Video(1920, 1080), Audio("ac3"), Audio("dts"))!;
+        Assert.Equal("DIGITAL", q.DolbyAudio);
+        Assert.Null(q.DtsAudio);
+    }
+
+    [Fact]
+    public void Key_WithoutDts_IsUnchanged()
+    {
+        Assert.Equal("4K|HDR|-|ATMOS|imax", new QualityInfo("4K", "HDR", false, "ATMOS") { Imax = true }.Key);
+        Assert.Equal("4K|-|dv|-|dts:X", (new QualityInfo("4K", null, true, null) { DtsAudio = "X" }).Key);
+    }
+
     [Fact]
     public void DolbyDigital_FromEac3()
     {
@@ -115,6 +158,9 @@ public class QualityTests
         var samples = new List<(string Name, QualityInfo Q)>
         {
             ("4k-dv-atmos", new QualityInfo("4K", null, true, "ATMOS")),
+            ("4k-dv-dtsx", new QualityInfo("4K", null, true, null) { DtsAudio = "X" }),
+            ("4k-hdr-dtshdma", new QualityInfo("4K", "HDR", false, null) { DtsAudio = "MASTER AUDIO" }),
+            ("1080p-dts", new QualityInfo("1080p", null, false, null) { DtsAudio = "DIGITAL SURROUND" }),
             ("4k-hdr10p", new QualityInfo("4K", "HDR10+", false, null)),
             ("4k-hdr-dd", new QualityInfo("4K", "HDR", false, "DIGITAL")),
             ("1080p", new QualityInfo("1080p", null, false, null)),

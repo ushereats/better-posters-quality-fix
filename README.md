@@ -25,6 +25,7 @@ And the badges are true. Poster plugins like [Better Posters](https://github.com
 | Resolution | From the database, can be wrong | 4K, 1440p, 1080p, 720p, SD |
 | HDR | From the database | HDR, HDR10+, HLG from your file |
 | Dolby | — | Dolby Vision, Atmos, Digital |
+| DTS | — | DTS:X, DTS-HD MA, DTS-HD HRA, DTS |
 | 3D and IMAX | — | From Jellyfin's 3D format and the file name |
 | Audio & subtitle languages | — | Optional, only the languages you pick |
 | Badge styles | — | Flat, Metallic or Glass |
@@ -77,7 +78,7 @@ Copy `BetterPosters.dll` and the `SixLabors.*.dll` files from `out` into a `Lumi
 Everything is under **Dashboard → Plugins → Lumière**:
 
 - **Style:** Studio (clean artwork + logo) or btttr.cc's ready-made posters
-- **Badges:** resolution, HDR, Dolby, 3D and IMAX, in **Flat**, **Metallic** or **Glass** style
+- **Badges:** resolution, HDR, Dolby, DTS, 3D and IMAX, in **Flat**, **Metallic** or **Glass** style
 - **Audio & subtitle languages:** an optional row under the badges. List the languages you care about (e.g. `en, fr`) and the rest show as +N
 - **Info line:** year, genre and rating (average, IMDb, TMDB, Rotten Tomatoes, Metacritic, Trakt, Letterboxd or Roger Ebert), age rating
 - **Tags:** trend tags ("Oscar Nominee", "Emmy Winner"...) or a studio / network tag

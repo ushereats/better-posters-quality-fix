@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **DTS badge**: files with DTS audio get a DTS badge (DTS:X, DTS-HD Master Audio, DTS-HD High Res or DTS Digital Surround) in all three badge styles. Only one audio badge shows, Dolby or DTS, and the better track wins.
+
 ## [1.1.55] - 2026-12-04
 
 ### Added

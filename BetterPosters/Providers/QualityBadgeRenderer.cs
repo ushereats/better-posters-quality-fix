@@ -16,7 +16,7 @@ namespace BetterPosters.Providers;
 
 /// <summary>
 /// Draws the quality badges onto a poster, in the same look as the Ushereats theme's poster badges:
-/// a row centred near the top - the Dolby logo (with ATMOS / VISION underneath), the HDR kind, and a light
+/// a row centred near the top - the Dolby logo (with ATMOS / VISION underneath) or DTS in plain letters, the HDR kind, and a light
 /// resolution chip - in Funnel Sans, with a soft shadow so it reads on any artwork.
 /// Sizes are the theme's (designed for a ~185 px wide poster card) scaled to the poster's real width.
 /// </summary>
@@ -543,6 +543,11 @@ public static class QualityBadgeRenderer
             parts.Add(new DolbyPart(sub, s));
         }
 
+        if (q.DtsAudio is not null)
+        {
+            parts.Add(new DtsPart(q.DtsAudio, s));
+        }
+
         if (q.Hdr is not null)
         {
             parts.Add(new TextPart(q.Hdr, Font(800, 11 * s), 0.02f));
@@ -870,6 +875,47 @@ public static class QualityBadgeRenderer
 
         public override void Draw(IImageProcessingContext ctx, float x, float centerY, Brush ink)
             => DrawText(ctx, _text, _font, _tracking, x, centerY, ink);
+    }
+
+    // "DTS" / "DTS-HD" / "DTS:X" in plain letters (not DTS's logo), with MASTER AUDIO / HIGH RES / DIGITAL SURROUND underneath
+    private sealed class DtsPart : Part
+    {
+        private readonly string _word;
+        private readonly string? _sub;
+        private readonly float _s;
+        private readonly Font _wordFont;
+        private readonly Font _subFont;
+        private readonly float _wordWidth;
+        private readonly float _subWidth;
+
+        public DtsPart(string kind, float s)
+        {
+            _s = s;
+            (_word, _sub) = kind switch
+            {
+                "X" => ("DTS:X", null),
+                "MASTER AUDIO" => ("DTS-HD", "MASTER AUDIO"),
+                "HIGH RES" => ("DTS-HD", "HIGH RES"),
+                _ => ("DTS", "DIGITAL SURROUND")
+            };
+            _wordFont = Font(800, 10.5f * s);
+            _subFont = Font(700, 5.5f * s);
+            _wordWidth = Advance(_word, _wordFont, 0.02f);
+            _subWidth = _sub is null ? 0 : Advance(_sub, _subFont, 0.22f);
+            Width = Math.Max(_wordWidth, _subWidth);
+        }
+
+        public override void Draw(IImageProcessingContext ctx, float x, float centerY, Brush ink)
+        {
+            var s = _s;
+            var topY = _sub is not null ? centerY - (3.6f * s) : centerY;
+            DrawText(ctx, _word, _wordFont, 0.02f, x + ((Width - _wordWidth) / 2f), topY, ink);
+            if (_sub is not null)
+            {
+                var subInk = ink is SolidBrush ? Brushes.Solid(Color.FromRgba(255, 255, 255, 230)) : ink;
+                DrawText(ctx, _sub, _subFont, 0.22f, x + ((Width - _subWidth) / 2f) + (0.6f * s), topY + (7.6f * s), subInk);
+            }
+        }
     }
 
     // the Dolby double-D mark + "Dolby", with ATMOS / VISION in small spaced capitals underneath
