@@ -1,0 +1,12 @@
+Dec 04 13:03:38 ip-10-0-133-65 jellyfin[3780]: [13:03:38] [INF] Loaded assembly SixLabors.Fonts, Version=2.0.0.0, Culture=neutral, PublicKeyToken=d998eea7b14cab13 from /var/lib/jellyfin/plugins/Lumiere_showcase/SixLabors.Fonts.dll
+Dec 04 13:03:38 ip-10-0-133-65 jellyfin[3780]: [13:03:38] [INF] Loaded assembly BetterPosters, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null from /var/lib/jellyfin/plugins/Lumiere_showcase/BetterPosters.dll
+Dec 04 13:03:38 ip-10-0-133-65 jellyfin[3780]: [13:03:38] [INF] Loaded assembly SixLabors.ImageSharp, Version=3.0.0.0, Culture=neutral, PublicKeyToken=d998eea7b14cab13 from /var/lib/jellyfin/plugins/Lumiere_showcase/SixLabors.ImageSharp.dll
+Dec 04 13:03:38 ip-10-0-133-65 jellyfin[3780]: [13:03:38] [INF] Loaded assembly SixLabors.ImageSharp.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=d998eea7b14cab13 from /var/lib/jellyfin/plugins/Lumiere_showcase/SixLabors.ImageSharp.Drawing.dll
+Dec 04 13:03:38 ip-10-0-133-65 jellyfin[3780]: [13:03:38] [INF] Loaded plugin: Lumière 1.0.0.0
+Dec 04 13:03:39 ip-10-0-133-65 jellyfin[3780]: [13:03:39] [INF] Daily trigger for Update Lumière posters set to fire at 2026-12-05 04:00:00.000 +00:00, which is 14:56:20.3948616 from now.
+Dec 04 13:03:47 ip-10-0-133-65 jellyfin[3780]: [13:03:47] [INF] Lumière: new poster for The Dark Knight
+Dec 04 13:03:52 ip-10-0-133-65 jellyfin[3780]: [13:03:52] [INF] Lumière: new poster for Dune
+Dec 04 13:03:54 ip-10-0-133-65 jellyfin[3780]: [13:03:54] [INF] Lumière: new poster for Logan
+Dec 04 13:03:56 ip-10-0-133-65 jellyfin[3780]: [13:03:56] [INF] Lumière: new poster for Oppenheimer
+Dec 04 13:03:57 ip-10-0-133-65 jellyfin[3780]: [13:03:57] [INF] Lumière: new poster for Parasite
+Dec 04 13:03:59 ip-10-0-133-65 jellyfin[3780]: [13:03:59] [INF] Lumière: new poster for Spider-Man: Across the Spider-Verse
